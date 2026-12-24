@@ -1,6 +1,10 @@
 # Prowider
 
-Service enquiry intake and automated 3-provider lead distribution built with Next.js 15, TypeScript, Prisma, and PostgreSQL.
+Service enquiry intake and automated 3-provider lead distribution built with Next.js 15, TypeScript, Prisma, and PostgreSQL (NeonDB).
+
+- **Live Demo:** https://prowider-beta.vercel.app
+- **GitHub Repository:** https://github.com/BLaZeXr-In/prowider
+- **Routes:** [Overview](https://prowider-beta.vercel.app/) · [Request Service](https://prowider-beta.vercel.app/request-service) · [Dashboard](https://prowider-beta.vercel.app/dashboard) · [Test Tools](https://prowider-beta.vercel.app/test-tools) *(protected by `ADMIN_TEST_TOKEN`)*
 
 ## Overview
 
@@ -158,11 +162,11 @@ Note: the verification script creates test leads, toggles providers during quota
 
 ## Submission Checklist
 
-- [ ] `.env` configured locally with PostgreSQL, `WEBHOOK_SECRET`, and `ADMIN_TEST_TOKEN` (not committed)
-- [ ] `npm run db:setup` executed cleanly on target PostgreSQL database
-- [ ] `npm run typecheck` and `npm run build` pass with zero errors
-- [ ] `GET /api/health` returns `200` with `db: "connected"`
-- [ ] Public form `/request-service` submits enquiries and rejects duplicate `(mobileNumber, serviceId)`
-- [ ] Dashboard `/dashboard` renders all 8 providers with live updates, search, filter, and pagination
-- [ ] `/test-tools` verifies concurrent lead bursts, quota cap of 10, invalid/duplicate/failed webhooks, and notification retry
-- [ ] `npx tsx tests/verify-system.ts` passes all assertions against a fresh test database
+- [x] `.env` configured locally with PostgreSQL (NeonDB), `WEBHOOK_SECRET`, and `ADMIN_TEST_TOKEN` (not committed)
+- [x] `npm run db:setup` executed cleanly on target PostgreSQL database
+- [x] `npm run typecheck` and `npm run build` pass with zero errors
+- [x] `GET /api/health` returns `200` with `db: "connected"`
+- [x] Public form `/request-service` submits enquiries and rejects duplicate `(mobileNumber, serviceId)`
+- [x] Dashboard `/dashboard` renders all 8 providers with live updates, search, filter, and pagination
+- [x] `/test-tools` verifies concurrent lead bursts, quota cap of 10, invalid/duplicate/failed webhooks, and notification retry
+- [x] `npx tsx tests/verify-system.ts` passes all 12/12 assertions against live production (`https://prowider-beta.vercel.app`)
