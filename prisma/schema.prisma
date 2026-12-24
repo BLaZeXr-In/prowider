@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PENDING
+  EXPIRED
+  FAILED
+}
+
+enum AllocationStatus {
+  ALLOCATED
+  PENDING_ALLOCATION
+}
+
+enum AssignmentRole {
+  MANDATORY
+  ROTATED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum WebhookEventStatus {
+  PROCESSED
+  DUPLICATE_IGNORED
+  INVALID_SIGNATURE
+  FAILED
+  ERROR
+}
+
+model Service {
+  id                     String   @id @default(cuid())
+  code                   String   @unique
+  name                   String
+  description            String
+  requiredRemainingCount Int
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  providerServices ProviderService[]
+  allocationState  AllocationState?
+  leads            Lead[]
+
+  @@index([createdAt])
+}
+
+model ServiceProvider {
+  id                 String             @id @default(cuid())
+  code               String             @unique
+  name               String
+  email              String
+  isActive           Boolean            @default(true)
+  monthlyQuota       Int                @default(10)
+  leadsUsedInPeriod  Int                @default(0)
+  quotaPeriodStart   DateTime           @default(now())
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  providerServices ProviderService[]
+  assignments      LeadAssignment[]
+  payments         SubscriptionPayment[]
+
+  @@index([isActive, subscriptionStatus])
+  @@index([createdAt])
+}
+
+model ProviderService {
+  id          String   @id @default(cuid())
+  providerId  String
+  serviceId   String
+  isMandatory Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  provider ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  service  Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, serviceId])
+  @@index([serviceId, isMandatory])
+  @@index([providerId])
+}
+
+model AllocationState {
+  id               String   @id @default(cuid())
+  serviceId        String   @unique
+  lastProviderCode String?
+  rotationCount    Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id               String           @id @default(cuid())
+  customerName     String
+  mobileNumber     String
+  city             String
+  serviceId        String
+  description      String
+  allocationStatus AllocationStatus @default(PENDING_ALLOCATION)
+  allocationReason String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  service     Service          @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  assignments LeadAssignment[]
+
+  @@unique([mobileNumber, serviceId])
+  @@index([serviceId])
+  @@index([allocationStatus])
+  @@index([mobileNumber])
+  @@index([createdAt])
+}
+
+model LeadAssignment {
+  id                   String             @id @default(cuid())
+  leadId               String
+  providerId           String
+  assignmentRole       AssignmentRole
+  notificationStatus   NotificationStatus @default(PENDING)
+  notificationError    String?
+  notificationAttempts Int                @default(0)
+  lastAttemptAt        DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  lead     Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  provider ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@unique([leadId, providerId])
+  @@index([leadId])
+  @@index([providerId])
+  @@index([notificationStatus])
+  @@index([createdAt])
+}
+
+model SubscriptionPayment {
+  id         String        @id @default(cuid())
+  providerId String
+  orderId    String        @unique
+  amount     Int
+  currency   String        @default("INR")
+  status     PaymentStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  provider ServiceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@index([providerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PaymentWebhookEvent {
+  id             String             @id @default(cuid())
+  eventId        String             @unique
+  paymentId      String?
+  orderId        String?
+  eventType      String
+  signatureValid Boolean
+  processed      Boolean            @default(false)
+  status         WebhookEventStatus
+  errorMessage   String?
+  payload        Json
+  createdAt      DateTime           @default(now())
+
+  @@index([orderId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model RealtimeEvent {
+  id        String   @id @default(cuid())
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([createdAt])
+}

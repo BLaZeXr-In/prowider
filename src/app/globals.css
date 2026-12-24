@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f3f3f1;
+  --color-border-hairline: #e4e4e7;
+  --color-border-soft: #ececea;
+  --color-ink: #18181b;
+  --color-ink-secondary: #52525b;
+  --color-ink-muted: #71717a;
+  --color-accent: #0f5c5c;
+  --color-accent-hover: #0d4a4a;
+  --color-accent-tint: #edf5f5;
+  --color-accent-border: #bfd8d8;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #f7f7f5;
+    color: #18181b;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #0f5c5c;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes lead-row-arrival {
+  0% {
+    background-color: #d8ecec;
+  }
+  30% {
+    background-color: #e6f3f3;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.lead-row-new {
+  animation: lead-row-arrival 3.2s ease-out forwards;
+}
+
+@keyframes subtle-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.live-dot-pulse {
+  animation: subtle-pulse 2.2s ease-in-out infinite;
+}
